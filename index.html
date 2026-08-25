@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sales Dashboard connected to Supabase." />
+
+    <title>Sales Dashboard</title>
+
+    <link rel="stylesheet" href="style.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <div class="logo-box">SD</div>
+          <span>SalesDesk</span>
+        </div>
+
+        <nav>
+          <a href="#" class="active" data-page="dashboard"
+            ><span>▦</span> Dashboard</a
+          >
+          <a href="#" data-page="orders"><span>◫</span> Orders</a>
+          <a href="#" data-page="customers"><span>◉</span> Customers</a>
+          <a href="#" data-page="products"><span>▥</span> Products</a>
+          <a href="#" data-page="settings"><span>⚙</span> Settings</a>
+        </nav>
+
+        <div class="sidebar-user">
+          <div class="avatar">SA</div>
+          <div>
+            <strong>Sales Admin</strong>
+            <small>Administrator</small>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+      
+        <div id="view-dashboard" class="page-view active">
+          <header class="topbar">
+            <div>
+              <p class="small-heading">BUSINESS ANALYTICS</p>
+              <h1>Sales Dashboard</h1>
+            </div>
+
+            <div class="top-actions">
+              <button class="icon-button">🔍</button>
+              <input
+                type="text"
+                id="searchInput"
+                class="search-box"
+                placeholder="Search orders..."
+              />
+
+              <button class="icon-button">🔔</button>
+              <div id="notifDropdown" class="notif-dropdown">
+                <p>
+                  <strong>New order received</strong><br /><small
+                    >Aarav Sharma placed an order</small
+                  >
+                </p>
+                <p>
+                  <strong>Payment pending</strong><br /><small
+                    >Order #ORD-1046 awaiting confirmation</small
+                  >
+                </p>
+              </div>
+
+              <select id="dateRangeSelect" class="date-button">
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="90">Last 90 Days</option>
+                <option value="all">All Time</option>
+              </select>
+            </div>
+          </header>
+
+          <section class="welcome">
+            <div>
+              <h2>Good evening 👋</h2>
+              <p>Here's what's happening with your sales today.</p>
+            </div>
+            <button class="add-button">+ Add Order</button>
+          </section>
+
+          <section class="stats">
+            <div class="stat-card">
+              <div class="stat-header">
+                <span>Total Revenue</span>
+                <div class="stat-icon purple">₹</div>
+              </div>
+              <h3 id="revenue">₹0</h3>
+              <p class="growth">↗ 12.8% <span>vs last month</span></p>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <span>Total Orders</span>
+                <div class="stat-icon blue">↗</div>
+              </div>
+              <h3 id="orders">0</h3>
+              <p class="growth">↗ 8.4% <span>vs last month</span></p>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <span>Customers</span>
+                <div class="stat-icon green">♙</div>
+              </div>
+              <h3 id="customers">0</h3>
+              <p class="growth">↗ 5.2% <span>vs last month</span></p>
+            </div>
+
+            <div class="stat-card dark-card">
+              <div class="stat-header">
+                <span>Avg. Order Value</span>
+                <div class="stat-icon dark">◆</div>
+              </div>
+              <h3 id="averageOrder">₹0</h3>
+              <p class="growth light">↗ 4.1% <span>vs last month</span></p>
+            </div>
+          </section>
+
+          <section class="charts">
+            <div class="panel revenue-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Revenue Overview</h3>
+                  <p>Monthly revenue performance</p>
+                </div>
+                <select id="chartSelect">
+                  <option>Last 6 months</option>
+                  <option>Last 12 months</option>
+                </select>
+              </div>
+              <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+              </div>
+            </div>
+
+            <div class="panel category-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Sales by Category</h3>
+                  <p>Revenue distribution</p>
+                </div>
+              </div>
+              <div class="donut-container">
+                <canvas id="categoryChart"></canvas>
+                <div class="donut-text">
+                  <strong>₹8.4L</strong>
+                  <span>Total</span>
+                </div>
+              </div>
+              <div class="legend">
+                <div>
+                  <span class="dot purple-dot"></span> Electronics
+                  <strong>38%</strong>
+                </div>
+                <div>
+                  <span class="dot blue-dot"></span> Fashion
+                  <strong>27%</strong>
+                </div>
+                <div>
+                  <span class="dot green-dot"></span> Home <strong>21%</strong>
+                </div>
+                <div>
+                  <span class="dot orange-dot"></span> Others
+                  <strong>14%</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="lower-section">
+            <div class="panel orders-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Recent Orders</h3>
+                  <p>Latest customer transactions</p>
+                </div>
+                <button class="view-button" data-page="orders">
+                  View all →
+                </button>
+              </div>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Customer</th>
+                      <th>Product</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ordersTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel products-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Top Products</h3>
+                  <p>Best performing products</p>
+                </div>
+              </div>
+              <div id="products"></div>
+            </div>
+          </section>
+        </div>
+
+        <div id="view-orders" class="page-view">
+          <header class="topbar">
+            <div>
+              <p class="small-heading">ALL TRANSACTIONS</p>
+              <h1>Orders</h1>
+            </div>
+          </header>
+
+          <div class="panel" style="margin-top: 24px">
+            <div class="panel-header">
+              <div>
+                <h3>All Orders</h3>
+                <p>Complete order history</p>
+              </div>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="allOrdersTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-customers" class="page-view">
+          <header class="topbar">
+            <div>
+              <p class="small-heading">YOUR BUYERS</p>
+              <h1>Customers</h1>
+            </div>
+          </header>
+
+          <div id="customersContainer" class="customers-grid"></div>
+        </div>
+
+       
+        <div id="view-products" class="page-view">
+          <header class="topbar">
+            <div>
+              <p class="small-heading">CATALOG</p>
+              <h1>Products</h1>
+            </div>
+          </header>
+
+          <div class="panel" style="margin-top: 24px">
+            <div id="allProductsContainer"></div>
+          </div>
+        </div>
+
+        
+        <div id="view-settings" class="page-view">
+          <header class="topbar">
+            <div>
+              <p class="small-heading">ACCOUNT</p>
+              <h1>Settings</h1>
+            </div>
+          </header>
+
+          <div class="panel" style="margin-top: 24px; max-width: 480px">
+            <div class="panel-header">
+              <div>
+                <h3>Admin Profile</h3>
+                <p>Your account information</p>
+              </div>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                margin-bottom: 20px;
+              "
+            >
+              <div
+                class="avatar"
+                style="width: 56px; height: 56px; font-size: 16px"
+              >
+                SA
+              </div>
+              <div>
+                <strong style="display: block; font-size: 15px"
+                  >Sales Admin</strong
+                >
+                <small style="color: #8a93a4">Administrator</small>
+              </div>
+            </div>
+
+            <p style="font-size: 13px; color: #8a93a4; line-height: 1.7">
+              This dashboard is connected to a live Supabase database. Settings
+              such as theme, notifications, and permissions can be extended here
+              in future updates.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="orderModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h2>Add New Order</h2>
+            <p>Enter the details of the new order</p>
+          </div>
+          <button type="button" id="closeModal" class="close-button">
+            &times;
+          </button>
+        </div>
+
+        <form id="orderForm">
+          <div class="form-group">
+            <label for="orderId">Order ID</label>
+            <input type="text" id="orderId" placeholder="ORD-1050" required />
+          </div>
+
+          <div class="form-group">
+            <label for="customerName">Customer Name</label>
+            <input
+              type="text"
+              id="customerName"
+              placeholder="Enter customer name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="productName">Product Name</label>
+            <input
+              type="text"
+              id="productName"
+              placeholder="Enter product name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" required>
+              <option value="">Select Category</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Home">Home</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Amount (₹)</label>
+            <input
+              type="number"
+              id="amount"
+              placeholder="4999"
+              min="1"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" required>
+              <option value="Completed">Completed</option>
+              <option value="Pending">Pending</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="orderDate">Order Date</label>
+            <input type="date" id="orderDate" required />
+          </div>
+
+          <div class="form-buttons">
+            <button type="button" id="cancelOrder" class="cancel-button">
+              Cancel
+            </button>
+            <button type="submit" class="save-button">Save Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
