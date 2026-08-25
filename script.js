@@ -1,6 +1,3 @@
-const SUPABASE_URL = "https://tosucvfpuazgtraapqbl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ppNjasKQSXB-kBfDBnsWFw_kh_8kCMp";
-
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let latestSalesData = [];
